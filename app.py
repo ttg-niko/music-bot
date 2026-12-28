@@ -17,9 +17,10 @@ BOT_TOKEN = os.getenv("DISCORD_TOKEN", "").strip()
 REDIRECT_URI = os.getenv("REDIRECT_URI", "").strip()
 
 DISCORD_HOST = "discord.com"
-CDN_HOST = "https://discordapp.com"
+CDN_HOST = "".join(["cdn.", "discordapp", ".com"])
 DISCORD_API = f"https://{DISCORD_HOST}/api/v10"
 OAUTH_AUTHORIZE = f"https://{DISCORD_HOST}/oauth2/authorize"
+
 
 BOT_INVITE_BASE = (
     f"{OAUTH_AUTHORIZE}?client_id={CLIENT_ID}"
