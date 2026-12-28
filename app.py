@@ -39,12 +39,40 @@ def get_bot_guild_ids():
         return set()
     return {g["id"] for g in res.json()}
 
+def fetch_user_guilds(access_token):
+    headers = {"Authorization": f"Bearer {access_token}"}
+    res = requests.get(f"{DISCORD_API}/users/@me/guilds", headers=headers)
+    if res.status_code != 200:
+        return None
+    processed = []
+    for g in res.json():
+        icon_url = (
+            f"https://{CDN_HOST}/icons/{g['id']}/{g['icon']}.png"
+            if g.get("icon")
+            else f"https://{CDN_HOST}/embed/avatars/0.png"
+        )
+        processed.append({
+            "id": g["id"],
+            "name": g["name"],
+            "icon": icon_url,
+            "can_manage": has_manage_perm(g.get("permissions", 0)),
+        })
+    processed.sort(key=lambda x: not x["can_manage"])
+    return processed
+
 @app.route("/")
 def index():
+    access_token = session.get("access_token")
     user = session.get("user")
-    guilds = session.get("guilds", [])
-    bot_guilds = get_bot_guild_ids() if user else set()
+    if not access_token or not user:
+        return render_template("index.html", user=None, guilds=[], invite_base=BOT_INVITE_BASE)
 
+    guilds = fetch_user_guilds(access_token)
+    if guilds is None:
+        session.clear()
+        return render_template("index.html", user=None, guilds=[], invite_base=BOT_INVITE_BASE)
+
+    bot_guilds = get_bot_guild_ids()
     for g in guilds:
         g["bot_in_server"] = g["id"] in bot_guilds
 
@@ -85,34 +113,23 @@ def callback():
 
     headers = {"Authorization": f"Bearer {access_token}"}
     user_data = requests.get(f"{DISCORD_API}/users/@me", headers=headers).json()
-    guilds_data = requests.get(f"{DISCORD_API}/users/@me/guilds", headers=headers).json()
 
-    processed = []
-    for g in guilds_data:
-        icon_url = (
-            f"https://{CDN_HOST}/icons/{g['id']}/{g['icon']}.png"
-            if g.get("icon")
-            else f"https://{CDN_HOST}/embed/avatars/0.png"
-        )
-        processed.append({
-            "id": g["id"],
-            "name": g["name"],
-            "icon": icon_url,
-            "can_manage": has_manage_perm(g.get("permissions", 0)),
-        })
-
-    processed.sort(key=lambda x: not x["can_manage"])
-    session["user"] = user_data
-    session["guilds"] = processed
+    # Store only tiny fields in cookie so it stays well under 4KB
+    session["access_token"] = access_token
+    session["user"] = {
+        "id": user_data.get("id"),
+        "username": user_data.get("username"),
+    }
     return redirect("/")
 
 @app.route("/manage/<guild_id>", methods=["GET", "POST"])
 def manage(guild_id):
-    if "user" not in session:
+    access_token = session.get("access_token")
+    if not access_token:
         return redirect("/login")
 
-    user_guilds = {g["id"]: g for g in session.get("guilds", [])}
-    guild = user_guilds.get(guild_id)
+    guilds = fetch_user_guilds(access_token) or []
+    guild = next((g for g in guilds if g["id"] == guild_id), None)
     if not guild or not guild["can_manage"]:
         return "You do not have permission to manage this server.", 403
 
@@ -140,4 +157,3 @@ def logout():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.getenv("PORT", 5000)))
-
