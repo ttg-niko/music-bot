@@ -16,10 +16,14 @@ CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET", "").strip()
 BOT_TOKEN = os.getenv("DISCORD_TOKEN", "").strip()
 REDIRECT_URI = os.getenv("REDIRECT_URI", "").strip()
 
-DISCORD_API = "https://discord.com"
+DISCORD_HOST = "discord.com"
+CDN_HOST = "https://discordapp.com"
+DISCORD_API = f"https://{DISCORD_HOST}/api/v10"
+OAUTH_AUTHORIZE = f"https://{DISCORD_HOST}/oauth2/authorize"
+
 BOT_INVITE_BASE = (
-    "https://discord.com"
-    f"?client_id={CLIENT_ID}&permissions=3147776&scope=bot%20applications.commands"
+    f"{OAUTH_AUTHORIZE}?client_id={CLIENT_ID}"
+    "&permissions=3147776&scope=bot%20applications.commands"
 )
 
 def has_manage_perm(permissions_int):
@@ -50,8 +54,7 @@ def index():
 def login():
     encoded_redirect = quote(REDIRECT_URI, safe="")
     oauth_url = (
-        "https://discord.com"
-        f"?client_id={CLIENT_ID}"
+        f"{OAUTH_AUTHORIZE}?client_id={CLIENT_ID}"
         f"&redirect_uri={encoded_redirect}"
         "&response_type=code"
         "&scope=identify%20guilds"
@@ -87,9 +90,9 @@ def callback():
     processed = []
     for g in guilds_data:
         icon_url = (
-            f"https://discordapp.com{g['id']}/{g['icon']}.png"
+            f"https://{CDN_HOST}/icons/{g['id']}/{g['icon']}.png"
             if g.get("icon")
-            else "https://discordapp.com"
+            else f"https://{CDN_HOST}/embed/avatars/0.png"
         )
         processed.append({
             "id": g["id"],
