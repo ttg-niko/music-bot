@@ -3,20 +3,59 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Manage {{ guild.name }}</title>
+  <title>PulseWave — Configure {{ guild.name }}</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; background: #0f1117; color: #f3f4f6; }
-    .card { background: #161922; border: 1px solid #262a36; border-radius: 10px; padding: 24px; margin-top: 20px; }
-    label { display: block; font-weight: 600; margin-top: 16px; margin-bottom: 6px; }
-    input[type="text"], select { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #374151; background: #0f1117; color: #fff; box-sizing: border-box; }
-    .btn { margin-top: 24px; padding: 12px 18px; border-radius: 8px; background: #5865f2; color: #fff; border: none; font-weight: 600; cursor: pointer; width: 100%; }
-    .alert { background: rgba(34, 197, 94, 0.15); color: #4ade80; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
-    a { color: #9ca3af; text-decoration: none; }
+    :root {
+      --bg: #090b10;
+      --card: #121521;
+      --border: #1f2437;
+      --accent: #6366f1;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      max-width: 640px; margin: 40px auto; padding: 0 20px;
+      background: var(--bg); color: var(--text);
+    }
+    .top-bar { display: flex; align-items: center; gap: 14px; margin: 18px 0; }
+    .top-bar img { width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--accent); object-fit: cover; }
+    .fallback {
+      width: 54px; height: 54px; border-radius: 50%;
+      background: linear-gradient(135deg, #4f46e5, #ec4899);
+      display: grid; place-items: center; font-weight: 700; font-size: 20px;
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    label { display: block; font-weight: 600; margin-top: 18px; margin-bottom: 6px; font-size: 14px; }
+    input[type="text"], input[type="number"], select {
+      width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #2b324b;
+      background: #090b10; color: #fff; box-sizing: border-box; font-size: 14px;
+    }
+    .toggle { display: flex; align-items: center; gap: 10px; margin-top: 20px; cursor: pointer; }
+    .btn {
+      margin-top: 26px; padding: 13px 18px; border-radius: 10px; background: var(--accent);
+      color: #fff; border: none; font-weight: 700; font-size: 15px; cursor: pointer; width: 100%;
+    }
+    .btn:hover { background: #4f46e5; }
+    .alert { background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 12px; border-radius: 8px; margin-bottom: 10px; font-weight: 600; }
+    a { color: var(--muted); text-decoration: none; font-size: 14px; }
+    a:hover { color: #fff; }
   </style>
 </head>
 <body>
-  <a href="/">← Back to Servers</a>
-  <h2>⚙️ {{ guild.name }}</h2>
+  <a href="/">← Back to PulseWave Dashboard</a>
+
+  <div class="top-bar">
+    {% if guild.icon %}
+      <img src="{{ guild.icon }}" alt="{{ guild.name }}" />
+    {% else %}
+      <div class="fallback">{{ guild.initials }}</div>
+    {% endif %}
+    <div>
+      <h2 style="margin:0;">{{ guild.name }}</h2>
+      <span style="color:var(--muted); font-size:13px;">PulseWave Server Settings</span>
+    </div>
+  </div>
 
   <div class="card">
     {% if saved %}
@@ -27,7 +66,7 @@
       <label for="prefix">Command Prefix</label>
       <input type="text" id="prefix" name="prefix" maxlength="5" value="{{ settings.prefix }}" />
 
-      <label for="dj_role_id">DJ Role (Restricts skip/leave/filter to this role)</label>
+      <label for="dj_role_id">DJ Role (Restricts skip, volume, loop &amp; filters)</label>
       <select id="dj_role_id" name="dj_role_id">
         <option value="">Everyone (No restriction)</option>
         {% for r in roles %}
@@ -37,13 +76,25 @@
         {% endfor %}
       </select>
 
-      <label style="display:flex; align-items:center; gap:10px; margin-top:20px;">
+      <label for="default_volume">Default Volume (1% – 150%)</label>
+      <input type="number" id="default_volume" name="default_volume" min="1" max="150" value="{{ settings.default_volume }}" />
+
+      <label for="default_filter">Default Audio Filter</label>
+      <select id="default_filter" name="default_filter">
+        <option value="none" {% if settings.default_filter == 'none' %}selected{% endif %}>None (Clean Audio)</option>
+        <option value="bassboost" {% if settings.default_filter == 'bassboost' %}selected{% endif %}>Bassboost</option>
+        <option value="nightcore" {% if settings.default_filter == 'nightcore' %}selected{% endif %}>Nightcore</option>
+        <option value="vaporwave" {% if settings.default_filter == 'vaporwave' %}selected{% endif %}>Vaporwave</option>
+      </select>
+
+      <label class="toggle">
         <input type="checkbox" name="mode_247" {% if settings.mode_247 %}checked{% endif %} />
         Enable 24/7 Voice Mode by Default
       </label>
 
-      <button class="btn" type="submit">Save Settings</button>
+      <button class="btn" type="submit">Save Server Settings</button>
     </form>
   </div>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a7122d082a64a9b8',t:'MTc5ODQ3Nzc5OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7122d082a64a9b8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
+
