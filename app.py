@@ -46,15 +46,18 @@ def fetch_user_guilds(access_token):
         return None
     processed = []
     for g in res.json():
-        icon_url = (
-            f"https://{CDN_HOST}/icons/{g['id']}/{g['icon']}.png"
-            if g.get("icon")
-            else f"https://{CDN_HOST}/embed/avatars/0.png"
-        )
+        icon_hash = g.get("icon")
+        if icon_hash:
+            ext = "gif" if icon_hash.startswith("a_") else "png"
+            icon_url = f"https://{CDN_HOST}/icons/{g['id']}/{icon_hash}.{ext}?size=128"
+        else:
+            icon_url = None
+        initials = "".join([w[0] for w in g["name"].split()[:2]]).upper()
         processed.append({
             "id": g["id"],
             "name": g["name"],
             "icon": icon_url,
+            "initials": initials,
             "can_manage": has_manage_perm(g.get("permissions", 0)),
         })
     processed.sort(key=lambda x: not x["can_manage"])
@@ -113,18 +116,25 @@ def callback():
 
     headers = {"Authorization": f"Bearer {access_token}"}
     user_data = requests.get(f"{DISCORD_API}/users/@me", headers=headers).json()
+    avatar_hash = user_data.get("avatar")
+    avatar_url = (
+        f"https://{CDN_HOST}/avatars/{user_data['id']}/{avatar_hash}.png?size=64"
+        if avatar_hash
+        else f"https://{CDN_HOST}/embed/avatars/0.png"
+    )
 
-    # Store only tiny fields in cookie so it stays well under 4KB
     session["access_token"] = access_token
     session["user"] = {
         "id": user_data.get("id"),
         "username": user_data.get("username"),
+        "avatar": avatar_url,
     }
     return redirect("/")
 
 @app.route("/manage/<guild_id>", methods=["GET", "POST"])
 def manage(guild_id):
     access_token = session.get("access_token")
+    user = session.get("user")
     if not access_token:
         return redirect("/login")
 
@@ -144,11 +154,13 @@ def manage(guild_id):
         prefix = request.form.get("prefix", "m!").strip() or "m!"
         dj_role_id = request.form.get("dj_role_id", "")
         mode_247 = request.form.get("mode_247") == "on"
-        save_guild_settings(guild_id, prefix, dj_role_id, mode_247)
+        default_volume = max(1, min(150, int(request.form.get("default_volume", 100))))
+        default_filter = request.form.get("default_filter", "none")
+        save_guild_settings(guild_id, prefix, dj_role_id, mode_247, default_volume, default_filter)
         saved = True
 
     settings = get_guild_settings(guild_id)
-    return render_template("manage.html", guild=guild, settings=settings, roles=roles, saved=saved)
+    return render_template("manage.html", user=user, guild=guild, settings=settings, roles=roles, saved=saved)
 
 @app.route("/logout")
 def logout():
@@ -157,3 +169,4 @@ def logout():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.getenv("PORT", 5000)))
+
