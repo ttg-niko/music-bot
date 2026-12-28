@@ -21,7 +21,6 @@ CDN_HOST = "".join(["cdn.", "discordapp", ".com"])
 DISCORD_API = f"https://{DISCORD_HOST}/api/v10"
 OAUTH_AUTHORIZE = f"https://{DISCORD_HOST}/oauth2/authorize"
 
-
 BOT_INVITE_BASE = (
     f"{OAUTH_AUTHORIZE}?client_id={CLIENT_ID}"
     "&permissions=3147776&scope=bot%20applications.commands"
@@ -118,11 +117,11 @@ def callback():
     headers = {"Authorization": f"Bearer {access_token}"}
     user_data = requests.get(f"{DISCORD_API}/users/@me", headers=headers).json()
     avatar_hash = user_data.get("avatar")
-    avatar_url = (
-        f"https://{CDN_HOST}/avatars/{user_data['id']}/{avatar_hash}.png?size=64"
-        if avatar_hash
-        else f"https://{CDN_HOST}/embed/avatars/0.png"
-    )
+    if avatar_hash:
+        ext = "gif" if avatar_hash.startswith("a_") else "png"
+        avatar_url = f"https://{CDN_HOST}/avatars/{user_data['id']}/{avatar_hash}.{ext}?size=64"
+    else:
+        avatar_url = f"https://{CDN_HOST}/embed/avatars/0.png"
 
     session["access_token"] = access_token
     session["user"] = {
@@ -170,4 +169,3 @@ def logout():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.getenv("PORT", 5000)))
-
