@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Manage {{ guild.name }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; background: #0f1117; color: #f3f4f6; }
+    .card { background: #161922; border: 1px solid #262a36; border-radius: 10px; padding: 24px; margin-top: 20px; }
+    label { display: block; font-weight: 600; margin-top: 16px; margin-bottom: 6px; }
+    input[type="text"], select { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #374151; background: #0f1117; color: #fff; box-sizing: border-box; }
+    .btn { margin-top: 24px; padding: 12px 18px; border-radius: 8px; background: #5865f2; color: #fff; border: none; font-weight: 600; cursor: pointer; width: 100%; }
+    .alert { background: rgba(34, 197, 94, 0.15); color: #4ade80; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
+    a { color: #9ca3af; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <a href="/">← Back to Servers</a>
+  <h2>⚙️ {{ guild.name }}</h2>
+
+  <div class="card">
+    {% if saved %}
+      <div class="alert">✓ Settings saved! Changes apply immediately in Discord.</div>
+    {% endif %}
+
+    <form method="POST">
+      <label for="prefix">Command Prefix</label>
+      <input type="text" id="prefix" name="prefix" maxlength="5" value="{{ settings.prefix }}" />
+
+      <label for="dj_role_id">DJ Role (Restricts skip/leave/filter to this role)</label>
+      <select id="dj_role_id" name="dj_role_id">
+        <option value="">Everyone (No restriction)</option>
+        {% for r in roles %}
+          <option value="{{ r.id }}" {% if settings.dj_role_id == r.id %}selected{% endif %}>
+            @{{ r.name }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <label style="display:flex; align-items:center; gap:10px; margin-top:20px;">
+        <input type="checkbox" name="mode_247" {% if settings.mode_247 %}checked{% endif %} />
+        Enable 24/7 Voice Mode by Default
+      </label>
+
+      <button class="btn" type="submit">Save Settings</button>
+    </form>
+  </div>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a7122d082a64a9b8',t:'MTc5ODQ3Nzc5OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7122d082a64a9b8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
