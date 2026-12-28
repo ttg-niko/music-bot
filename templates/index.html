@@ -4,7 +4,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PulseWave — Discord Music Bot</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='16' y='24' width='6' height='16' rx='3' fill='%23fff'/%3E%3Crect x='26' y='16' width='6' height='32' rx='3' fill='%23fff'/%3E%3Crect x='36' y='20' width='6' height='24' rx='3' fill='%23fff'/%3E%3Crect x='46' y='27' width='6' height='10' rx='3' fill='%23fff'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #090b10;
@@ -30,7 +29,8 @@
       padding: 14px 20px; background: rgba(18, 21, 33, 0.85); backdrop-filter: blur(10px);
       border: 1px solid var(--border); border-radius: 14px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 19px; letter-spacing: -0.01em; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 19px; }
+    .brand-logo { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; }
     .nav-actions { display: flex; align-items: center; gap: 10px; }
     .user-pill { display: flex; align-items: center; gap: 10px; }
     .user-pill img { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--accent); }
@@ -49,20 +49,24 @@
     .btn-locked { background: #171a29; color: #6b7280; cursor: not-allowed; }
 
     .hero {
-      text-align: center; padding: 52px 24px; margin-top: 24px;
-      background: linear-gradient(180deg, rgba(99, 102, 241, 0.13) 0%, rgba(18, 21, 33, 0.65) 100%);
-      border: 1px solid var(--border); border-radius: 20px;
+      text-align: center;
+      padding: 64px 24px;
+      margin-top: 24px;
+      background:
+        linear-gradient(180deg, rgba(9, 11, 16, 0.72) 0%, rgba(18, 21, 33, 0.92) 100%),
+        url('/static/banner.jpeg') center/cover no-repeat;
+      border: 1px solid var(--border);
+      border-radius: 20px;
     }
-    .hero-logo { margin: 0 auto 16px; width: 68px; height: 68px; filter: drop-shadow(0 8px 24px rgba(99, 102, 241, 0.45)); }
     .welcome-tag {
       display: inline-block; padding: 5px 12px; border-radius: 99px;
-      background: rgba(99, 102, 241, 0.2); color: #a5b4fc;
+      background: rgba(99, 102, 241, 0.25); color: #c7d2fe;
       font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
       margin-bottom: 14px;
     }
     .hero h1 { font-size: clamp(30px, 5vw, 46px); margin: 0 0 14px; letter-spacing: -0.02em; }
     .hero span { background: linear-gradient(90deg, #818cf8, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero p { color: var(--muted); max-width: 580px; margin: 0 auto 28px; font-size: 16px; line-height: 1.6; }
+    .hero p { color: #d1d5db; max-width: 580px; margin: 0 auto 28px; font-size: 16px; line-height: 1.6; }
     .hero-buttons { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
 
     .section-title { font-size: 20px; margin: 36px 0 16px; display: flex; align-items: center; gap: 8px; }
@@ -98,23 +102,9 @@
   <div class="container">
     <nav>
       <div class="brand">
-        <!-- Custom Original SVG Logo -->
-        <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
-          <defs>
-            <linearGradient id="pwGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#6366f1"/>
-              <stop offset="100%" stop-color="#ec4899"/>
-            </linearGradient>
-          </defs>
-          <rect width="64" height="64" rx="16" fill="url(#pwGrad)"/>
-          <rect x="15" y="24" width="6" height="16" rx="3" fill="#ffffff"/>
-          <rect x="25" y="15" width="6" height="34" rx="3" fill="#ffffff"/>
-          <rect x="35" y="20" width="6" height="24" rx="3" fill="#ffffff"/>
-          <rect x="45" y="27" width="6" height="10" rx="3" fill="#ffffff"/>
-        </svg>
+        <img class="brand-logo" src="/static/logo.jpeg" alt="PulseWave" onerror="this.style.display='none'" />
         <span>PulseWave</span>
       </div>
-
       <div class="nav-actions">
         <a class="btn btn-secondary" href="{{ invite_base }}">+ Add Bot</a>
         {% if user %}
@@ -130,22 +120,6 @@
     </nav>
 
     <div class="hero">
-      <div class="hero-logo">
-        <svg width="68" height="68" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
-          <defs>
-            <linearGradient id="pwHero" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#6366f1"/>
-              <stop offset="100%" stop-color="#ec4899"/>
-            </linearGradient>
-          </defs>
-          <rect width="64" height="64" rx="18" fill="url(#pwHero)"/>
-          <rect x="15" y="24" width="6" height="16" rx="3" fill="#ffffff"/>
-          <rect x="25" y="15" width="6" height="34" rx="3" fill="#ffffff"/>
-          <rect x="35" y="20" width="6" height="24" rx="3" fill="#ffffff"/>
-          <rect x="45" y="27" width="6" height="10" rx="3" fill="#ffffff"/>
-        </svg>
-      </div>
-
       <div class="welcome-tag">
         {% if user %}Welcome back, {{ user.username }} 👋{% else %}Welcome to PulseWave 👋{% endif %}
       </div>
@@ -164,32 +138,6 @@
     </div>
 
     {% if user %}
-      <h2 id="servers" class="section-title">🖥️ Select a Server to Manage</h2>
-      <div class="grid">
-        {% for g in guilds %}
-          <div class="card">
-            <div class="server-header">
-              {% if g.icon %}
-                <img class="server-logo" src="{{ g.icon }}" alt="{{ g.name }}" />
-              {% else %}
-                <div class="server-fallback">{{ g.initials }}</div>
-              {% endif %}
-              <div>
-                <div class="server-name" title="{{ g.name }}">{{ g.name }}</div>
-                {% if g.can_manage %}
-                  <span class="badge ok">✓ Manage Server</span>
-                {% else %}
-                  <span class="badge no">✕ No Permission</span>
-                {% endif %}
-              </div>
-            </div>
-
-            {% if not g.can_manage %}
-              <span class="btn btn-locked" style="text-align:center;">Missing Manage Server</span>
-            {% elif g.bot_in_server %}
-              <a class="btn btn-manage" style="text-align:center;" href="/manage/{{ g.id }}">⚙️ Configure Server</a>
-            {% else %}
-                {% if user %}
       <h2 id="servers" class="section-title">🖥️ Select a Server to Manage</h2>
       <div class="grid">
         {% for g in guilds %}
@@ -234,4 +182,3 @@
   </div>
 </body>
 </html>
-
