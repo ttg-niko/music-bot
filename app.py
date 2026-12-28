@@ -1,5 +1,6 @@
 import os
 import requests
+from urllib.parse import quote
 from flask import Flask, redirect, request, session, render_template
 from dotenv import load_dotenv
 from db import init_db, get_guild_settings, save_guild_settings
@@ -10,20 +11,22 @@ init_db()
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "super_secret_random_key")
 
-CLIENT_ID = os.getenv("DISCORD_CLIENT_ID")
-CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET")
-BOT_TOKEN = os.getenv("DISCORD_TOKEN")
-REDIRECT_URI = os.getenv("REDIRECT_URI")
+CLIENT_ID = os.getenv("DISCORD_CLIENT_ID", "").strip()
+CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET", "").strip()
+BOT_TOKEN = os.getenv("DISCORD_TOKEN", "").strip()
+REDIRECT_URI = os.getenv("REDIRECT_URI", "").strip()
 
 DISCORD_API = "https://discord.com"
-BOT_INVITE_BASE = f"https://discord.com{CLIENT_ID}&permissions=3147776&scope=bot%20applications.commands"
+BOT_INVITE_BASE = (
+    "https://discord.com"
+    f"?client_id={CLIENT_ID}&permissions=3147776&scope=bot%20applications.commands"
+)
 
 def has_manage_perm(permissions_int):
     perms = int(permissions_int)
     return (perms & 0x8) == 0x8 or (perms & 0x20) == 0x20
 
 def get_bot_guild_ids():
-    """Fetch IDs of all servers the bot is currently in."""
     res = requests.get(
         f"{DISCORD_API}/users/@me/guilds",
         headers={"Authorization": f"Bot {BOT_TOKEN}"},
@@ -45,10 +48,15 @@ def index():
 
 @app.route("/login")
 def login():
-    return redirect(
-        f"https://discord.com{CLIENT_ID}"
-        f"&redirect_uri={REDIRECT_URI}&response_type=code&scope=identify%20guilds"
+    encoded_redirect = quote(REDIRECT_URI, safe="")
+    oauth_url = (
+        "https://discord.com"
+        f"?client_id={CLIENT_ID}"
+        f"&redirect_uri={encoded_redirect}"
+        "&response_type=code"
+        "&scope=identify%20guilds"
     )
+    return redirect(oauth_url)
 
 @app.route("/callback")
 def callback():
@@ -70,7 +78,7 @@ def callback():
 
     access_token = token_res.get("access_token")
     if not access_token:
-        return "OAuth login failed.", 400
+        return f"OAuth login failed: {token_res}", 400
 
     headers = {"Authorization": f"Bearer {access_token}"}
     user_data = requests.get(f"{DISCORD_API}/users/@me", headers=headers).json()
@@ -100,13 +108,11 @@ def manage(guild_id):
     if "user" not in session:
         return redirect("/login")
 
-    # Verify user actually has Manage Server permission for this guild_id
     user_guilds = {g["id"]: g for g in session.get("guilds", [])}
     guild = user_guilds.get(guild_id)
     if not guild or not guild["can_manage"]:
         return "You do not have permission to manage this server.", 403
 
-    # Fetch server roles using Bot Token so user can pick a DJ Role from a dropdown
     roles_res = requests.get(
         f"{DISCORD_API}/guilds/{guild_id}/roles",
         headers={"Authorization": f"Bot {BOT_TOKEN}"},
@@ -131,3 +137,4 @@ def logout():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.getenv("PORT", 5000)))
+
