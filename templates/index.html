@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Music Bot Dashboard</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 20px; background: #0f1117; color: #f3f4f6; }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #262a36; padding-bottom: 16px; }
+    .btn { padding: 10px 14px; border-radius: 8px; background: #5865f2; color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; text-align: center; }
+    .btn-manage { background: #10b981; }
+    .btn-locked { background: #262a36; color: #9ca3af; cursor: not-allowed; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 24px; }
+    .card { background: #161922; border: 1px solid #262a36; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    .server-info { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .server-info img { width: 44px; height: 44px; border-radius: 50%; }
+    .badge { font-size: 12px; padding: 3px 8px; border-radius: 6px; display: inline-block; margin-top: 4px; }
+    .ok { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+    .no { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>🎵 Music Bot Dashboard</h2>
+    {% if user %}
+      <div>
+        <span style="margin-right: 12px;"><strong>{{ user.username }}</strong></span>
+        <a class="btn" href="/logout" style="background:#374151;">Logout</a>
+      </div>
+    {% else %}
+      <a class="btn" href="/login">Login with Discord</a>
+    {% endif %}
+  </div>
+
+  {% if user %}
+    <h3>Select a Server</h3>
+    <div class="grid">
+      {% for g in guilds %}
+        <div class="card">
+          <div class="server-info">
+            <img src="{{ g.icon }}" alt="icon" />
+            <div>
+              <strong>{{ g.name }}</strong><br>
+              {% if g.can_manage %}
+                <span class="badge ok">✓ Admin / Manage Server</span>
+              {% else %}
+                <span class="badge no">✕ Missing Permission</span>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if not g.can_manage %}
+            <span class="btn btn-locked">Needs Manage Server</span>
+          {% elif g.bot_in_server %}
+            <a class="btn btn-manage" href="/manage/{{ g.id }}">⚙️ Manage Settings</a>
+          {% else %}
+            <a class="btn" href="{{ invite_base }}&guild_id={{ g.id }}">+ Invite Bot</a>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="margin-top: 24px; color: #9ca3af;">Log in with Discord to see your servers and manage bot permissions.</p>
+  {% endif %}
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a7122be51ecda9b8',t:'MTc5ODQ3Nzc1Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7122be51ecda9b8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
